@@ -121,6 +121,16 @@ The arrival date must match `G2`. The delivery date must be blank, zero, or late
 
 For reproducibility, the demonstration below treats **08-Sep-2026 as TODAY**. The actual workbook remains dynamic and uses `TODAY()`.
 
+### Plot flag
+
+Column I converts the commodity text into the numeric flag that Python reads:
+
+```excel
+=IF(H2<>"",1,0)
+```
+
+A date with at least one active shipment returns `1`; an empty date returns `0`.
+
 ### Result after Transformation 2
 
 | Offset | Date | Active commodity summary | Plot flag |
@@ -141,11 +151,11 @@ The full 17-day output is displayed in the [project README](../README.md#transfo
 
 ## Python input range
 
-The Python cell reads `G1:I1000`. The larger range allows the calendar to expand backwards when older shipments remain undelivered. Blank or invalid date rows are removed by `prepare_data()`. If more than 999 data rows are required, `SOURCE_RANGE` can be increased. The script relies on Python in Excel's `xl()` function and will not run unchanged in a standard Python interpreter.
+The Python cell reads `G1:I1000`. The larger range allows the calendar to expand backwards when older shipments remain undelivered. Blank or invalid date rows are removed by `prepare_data()`. If more than 999 data rows are required, `SOURCE_RANGE` can be increased. Outside Excel, where `xl()` is unavailable, the script reads `data/sample_calendar.csv` instead.
 
 ## Production improvements
 
 - Replace entire-column references with Excel Table structured references.
 - Validate that every shipment key maps to one arrival and delivery date.
-- Normalize missing and invalid dates before comparisons.
+- Normalize missing and invalid dates before comparisons. Excel ranks text above numbers, so a text placeholder in the delivery-date column (for example `N/A`) currently passes `>TODAY()`; wrapping the test with `ISNUMBER()` would prevent this.
 - Add explicit statuses for in transit, customs clearance, delivered, and delayed.
